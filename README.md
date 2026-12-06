@@ -1,6 +1,7 @@
 # ec-validaciones
 
 [![Pruebas](https://github.com/MarSalvatore28/ec-validaciones/actions/workflows/ci.yml/badge.svg)](https://github.com/MarSalvatore28/ec-validaciones/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/ec-validaciones)](https://www.npmjs.com/package/ec-validaciones)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
 
