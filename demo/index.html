@@ -13,7 +13,7 @@
 :root{
   color-scheme:light;
   --papel:#f2eee4;--tinta:#16181d;--tinta2:#5b5d63;--regla:rgba(22,24,29,.16);
-  --verde:#0c5a43;--rojo:#d23a20;
+  --verde:#0c5a43;--rojo:#d23a20;--rojo-t:#b02f18;
   --p1:#d8e5db;--p2:#eddfc0;--p3:#dcdfe9;--p4:#f5d2c6;--p5:#e4dccb;
   --sans:"Archivo",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,Consolas,monospace;
   --xl:clamp(30px,5.2vw,60px);--l:clamp(22px,2.4vw,28px);--m:17px;--s:14px;
@@ -21,10 +21,12 @@
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--papel);color:var(--tinta);font:400 var(--m)/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow-x:clip}
-h1,h2{margin:0;line-height:1.05;font-weight:760;font-stretch:112%;letter-spacing:-.01em;font-size:var(--l)}
+h1,h2{margin:0;line-height:1.05;text-wrap:balance;font-weight:760;font-stretch:112%;letter-spacing:-.01em;font-size:var(--l)}
 p,dl,dd{margin:0}
 a{color:inherit;text-underline-offset:.22em}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--verde);color:var(--papel)}
+p{text-wrap:pretty}
 :focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
 .mono{font-family:var(--mono)}
@@ -40,8 +42,10 @@ button,input,select{font:inherit;color:inherit}
 .validador h1{max-width:26ch}
 .lead{color:var(--tinta2);max-width:60ch;margin:12px 0 clamp(32px,5vw,56px)}
 .etq{display:block;font:500 var(--s)/1.3 var(--sans);color:var(--tinta2)}
-.campo{display:block;width:100%;font:500 var(--xl)/1.25 var(--mono);letter-spacing:-.03em;padding:6px 0 10px;border:0;border-bottom:3px solid var(--tinta);border-radius:0;background:transparent;color:var(--tinta)}
-.campo.larga{font-size:var(--l);padding:22px 0 14px}
+.cab-campo{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.contador{font:500 var(--s)/1.3 var(--mono);color:var(--tinta2)}
+.campo{display:block;width:100%;font:500 var(--xl)/1.25 var(--mono);letter-spacing:-.03em;padding:6px 0 10px;border:0;border-bottom:3px solid var(--tinta);border-radius:0;background:transparent;color:var(--tinta);caret-color:var(--verde);resize:none;overflow:hidden;word-break:break-all;margin:0}
+.campo.larga{font-size:var(--l);padding:22px 0 14px;letter-spacing:0}
 .campo:focus{outline:none;border-bottom-color:var(--verde)}
 .campo:focus-visible{box-shadow:0 3px 0 var(--verde)}
 .ejemplos{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -53,8 +57,10 @@ button,input,select{font:inherit;color:inherit}
 .sello{font:800 var(--l)/1.05 var(--sans);font-stretch:120%;display:inline-flex;align-items:center;gap:.35em}
 .sello::before{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor}
 .sello.ok{color:var(--verde)}
-.sello.mal{color:var(--rojo)}
-.sello.nuevo{animation:sello .3s cubic-bezier(.2,.8,.3,1.2)}
+.sello.mal{color:var(--rojo-t)}
+.sello.espera{color:var(--tinta2)}
+.sello.espera::before{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.sello.nuevo{animation:sello .35s cubic-bezier(.16,1,.3,1)}
 @keyframes sello{from{transform:scale(1.3);opacity:0}}
 .que{font:400 var(--l)/1.05 var(--sans)}
 .vacio{color:var(--tinta2)}
@@ -67,7 +73,11 @@ button,input,select{font:inherit;color:inherit}
 .p1{--c:var(--p1)}.p2{--c:var(--p2)}.p3{--c:var(--p3)}.p5{--c:var(--p5)}
 .p4{--c:var(--p4)}
 .p4 .cels{border-bottom-color:var(--rojo)}
-.error{color:var(--rojo);font-weight:600;margin-top:22px;padding-left:12px;border-left:3px solid var(--rojo);max-width:60ch}
+.seg.falla .cels{box-shadow:inset 0 0 0 2px var(--rojo);border-bottom:4px solid var(--rojo)}
+.seg.falla .rot{color:var(--rojo-t)}
+.rot .debe{display:block;font-weight:700}
+.error{color:var(--rojo-t);font-weight:600;margin:-10px 0 24px;max-width:60ch}
+.aviso{color:var(--tinta2);margin:-10px 0 24px;max-width:60ch}
 .datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 28px;margin-top:30px;border-top:1px solid var(--regla)}
 .datos div{padding:12px 0;border-bottom:1px solid var(--regla)}
 .datos dt{font-size:var(--s);color:var(--tinta2)}
@@ -85,16 +95,18 @@ label{display:grid;gap:2px;font:500 var(--s)/1.3 var(--sans);color:var(--tinta2)
 .form input:not([type=checkbox]),.form select{font:500 var(--m)/1 var(--sans);height:44px;padding:0 2px;border:0;border-bottom:1.5px solid var(--tinta);border-radius:0;background:transparent;color:var(--tinta);width:100%}
 select{appearance:none;padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316181d' stroke-width='1.6'/%3E%3C/svg%3E") right 4px center no-repeat}
 .form input:not([type=checkbox]):focus,.form select:focus{outline:none;border-bottom-color:var(--verde);box-shadow:0 1.5px 0 var(--verde)}
+.form input[aria-invalid=true]{border-bottom-color:var(--rojo);box-shadow:0 1.5px 0 var(--rojo)}
 .full{grid-column:1/-1}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--tinta);font-size:var(--m);cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--verde);margin:0}
 .salida{font:500 var(--m)/1.5 var(--mono);word-break:break-all;margin-top:28px;padding:14px 0;border-top:1px solid var(--regla);border-bottom:1px solid var(--regla);min-height:44px}
-.salida.mal{color:var(--rojo);font-family:var(--sans);word-break:normal}
+.salida.mal{color:var(--rojo-t);font-family:var(--sans);font-weight:600;word-break:normal}
 .fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
 .btn{font:600 var(--s)/1 var(--sans);min-height:44px;padding:0 18px;border:1.5px solid var(--tinta);border-radius:0;background:transparent;cursor:pointer}
 .btn:hover{background:var(--tinta);color:var(--papel)}
 .btn.main{background:var(--tinta);color:var(--papel)}
 .btn.main:hover{background:var(--verde);border-color:var(--verde)}
+.btn:disabled,.btn:disabled:hover{opacity:.4;cursor:not-allowed;background:transparent;color:var(--tinta);border-color:var(--tinta)}
 .cuenta{margin-top:28px}
 .cuenta div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px dotted rgba(22,24,29,.35)}
 .cuenta span{color:var(--tinta2)}
@@ -134,8 +146,8 @@ pre .c{color:#9a9c9f}
 <section class="wrap validador">
   <h1>Cédula, RUC y clave de acceso del SRI</h1>
   <p class="lead">Escribe el número y te digo qué es, si es válido y por qué. Librería en JavaScript, sin dependencias, para Node y el navegador.</p>
-  <label class="etq" for="num">Número</label>
-  <input class="campo" id="num" inputmode="numeric" autocomplete="off" spellcheck="false" value="0498190936001">
+  <div class="cab-campo"><label class="etq" for="num">Número</label><span class="contador" id="contador" aria-live="off"></span></div>
+  <textarea class="campo" id="num" rows="1" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="contador">0498190936001</textarea>
   <div class="ejemplos"><span class="etq">Prueba con</span><span id="ejemplos" style="display:contents"></span></div>
   <div class="res" id="res" aria-live="polite"></div>
   <p class="nota">Los ejemplos son números ficticios que cumplen las reglas. Nada sale de tu navegador.</p>
@@ -150,9 +162,9 @@ pre .c{color:#9a9c9f}
       <label>Comprobante<select id="gTipo"></select></label>
       <label class="full">RUC del emisor<input id="gRuc" inputmode="numeric" value="0929083012001" required></label>
       <label>Ambiente<select id="gAmb"><option value="1">Pruebas</option><option value="2">Producción</option></select></label>
-      <label>Secuencial<input id="gSec" type="number" min="1" value="123" required></label>
-      <label>Establecimiento<input id="gEst" type="number" min="1" value="1" required></label>
-      <label>Punto de emisión<input id="gPto" type="number" min="1" value="1" required></label>
+      <label>Secuencial<input id="gSec" type="number" min="1" max="999999999" value="123" required></label>
+      <label>Establecimiento<input id="gEst" type="number" min="1" max="999" value="1" required></label>
+      <label>Punto de emisión<input id="gPto" type="number" min="1" max="999" value="1" required></label>
     </form>
     <div class="salida" id="gOut" aria-live="polite"></div>
     <div class="fila"><button class="btn main" id="gCopy" type="button">Copiar</button><button class="btn" id="gOtra" type="button">Otro código</button><button class="btn" id="gVer" type="button">Revisarla arriba</button></div>
@@ -175,7 +187,7 @@ pre .c{color:#9a9c9f}
 
 <section class="usar" id="usar"><div class="wrap">
   <h2>Úsala en tu proyecto</h2>
-  <pre>npm install ec-validaciones
+  <pre tabindex="0" aria-label="Ejemplo de uso">npm install ec-validaciones
 
 import { validarRuc, validarClaveAcceso, generarClaveAcceso, calcularIva } from 'ec-validaciones';
 
@@ -204,27 +216,70 @@ const PARTES = {
   publica: [[2, 'p1', 'Provincia'], [1, 'p2', 'Tipo (6)'], [5, 'p3', 'Número'], [1, 'p4', 'Verificador'], [4, 'p5', 'Establecimiento']],
   claveAcceso: [[8, 'p1', 'Fecha'], [2, 'p2', 'Comprobante'], [13, 'p3', 'RUC'], [1, 'p2', 'Ambiente'], [6, 'p5', 'Serie'], [9, 'p1', 'Secuencial'], [8, 'p3', 'Código'], [1, 'p2', 'Emisión'], [1, 'p4', 'Verificador']]
 };
-function tira(v, partes) {
-  let i = 0, html = '';
-  for (const [n, c, nombre] of partes) {
-    let cel = '';
-    for (let k = 0; k < n && i < v.length; k++, i++) cel += `<span class="d">${esc(v[i])}</span>`;
-    if (cel) html += `<li class="seg ${c}"><span class="cels">${cel}</span><span class="rot">${esc(nombre)}</span></li>`;
-  }
-  return `<ol class="tira" aria-label="Partes del número">${html}</ol>`;
-}
 const dato = (t, v, mono) => `<div><dt>${t}</dt><dd${mono ? ' class="mono"' : ''}>${esc(v)}</dd></div>`;
 const NOMBRE = {cedula: 'Cédula', claveAcceso: 'Clave de acceso', natural: 'RUC de persona natural', privada: 'RUC de sociedad privada', publica: 'RUC de entidad pública'};
+// Qué parte del número señala cada error
+const PARTE_DEL_ERROR = [[/verificador/, 'Verificador'], [/provincia/, 'Provincia'], [/tercer dígito/i, 1], [/establecimiento/, 'Establecimiento'],
+  [/La fecha/, 'Fecha'], [/tipo de comprobante/, 'Comprobante'], [/ambiente/, 'Ambiente'], [/RUC dentro/, 'RUC']];
+const mod11 = (v, pesos) => { const r = pesos.reduce((s, k, i) => s + Number(v[i]) * k, 0) % 11; return r === 0 ? 0 : 11 - r; };
+function esperado(clase, v) {
+  if (clase === 'cedula' || clase === 'natural') return ec.digitoCedula(v.slice(0, 9));
+  if (clase === 'privada') return mod11(v, [4, 3, 2, 7, 6, 5, 4, 3, 2]);
+  if (clase === 'publica') return mod11(v, [3, 2, 7, 6, 5, 4, 3, 2]);
+  if (clase === 'claveAcceso') return ec.digitoClaveAcceso(v.slice(0, 48));
+}
+function tipoRuc(v) { return Number(v[2]) === 9 ? 'privada' : Number(v[2]) === 6 ? 'publica' : 'natural'; }
+function tira(v, partes, falla) {
+  let i = 0, html = '';
+  partes.forEach(([n, c, nombre], k) => {
+    let cel = '';
+    for (let j = 0; j < n && i < v.length; j++, i++) cel += `<span class="d">${esc(v[i])}</span>`;
+    const mal = falla && (falla.parte === nombre || falla.parte === k);
+    if (cel) html += `<li class="seg ${c}${mal ? ' falla' : ''}"><span class="cels">${cel}</span><span class="rot">${esc(nombre)}${mal && falla.nota ? `<b class="debe">${esc(falla.nota)}</b>` : ''}</span></li>`;
+  });
+  return `<ol class="tira" aria-label="Partes del número">${html}</ol>`;
+}
 let anterior = '';
+function veredicto(clase, texto, titulo, nuevo) {
+  return `<div class="veredicto"><b class="sello ${clase}${nuevo && !quieto ? ' nuevo' : ''}">${texto}</b><span class="que">${esc(titulo)}</span></div>`;
+}
+function ajustarAlto(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function revisar() {
   const campo = $('#num');
   const v = campo.value.replace(/[\s.-]/g, '');
   campo.classList.toggle('larga', v.length > 20);
+  ajustarAlto(campo);
+  $('#contador').textContent = v ? `${v.length} ${v.length === 1 ? 'dígito' : 'dígitos'}` : '';
   if (!v) { $('#res').innerHTML = '<p class="vacio">Escribe un número o toca un ejemplo.</p>'; anterior = ''; return; }
+
+  // Letras u otros signos: se dice cuáles sobran
+  const raros = [...new Set(v.replace(/\d/g, ''))];
+  if (raros.length) {
+    const estado = 'raros';
+    $('#res').innerHTML = veredicto('mal', 'No válido', 'Número', estado !== anterior) +
+      `<p class="error">Solo van dígitos. Quita ${raros.slice(0, 6).map(c => `«${esc(c)}»`).join(', ')}.</p>`;
+    anterior = estado; return;
+  }
+  // Todavía escribiendo: se muestra lo que falta, sin marcarlo como error
+  if (![10, 13, 49].includes(v.length) && v.length < 49) {
+    const [meta, clase, nombre] = v.length < 10 ? [10, 'cedula', 'una cédula'] : v.length < 13 ? [13, tipoRuc(v), 'un RUC'] : [49, 'claveAcceso', 'una clave de acceso'];
+    const falta = meta - v.length;
+    const estado = 'espera|' + meta;
+    $('#res').innerHTML = veredicto('espera', 'Incompleto', `${v.length} de ${meta} dígitos`, estado !== anterior) +
+      `<p class="aviso">${falta === 1 ? 'Falta 1 dígito' : `Faltan ${falta} dígitos`} para ${nombre}.</p>${tira(v, PARTES[clase])}`;
+    anterior = estado; return;
+  }
+  if (v.length > 49) {
+    const estado = 'sobra';
+    $('#res').innerHTML = veredicto('mal', 'No válido', 'Número', estado !== anterior) +
+      `<p class="error">${v.length - 49 === 1 ? 'Sobra 1 dígito' : `Sobran ${v.length - 49} dígitos`}: la clave de acceso tiene 49.</p>`;
+    anterior = estado; return;
+  }
+
   const r = ec.identificar(v);
-  const clase = r.que === 'ruc' ? r.tipo : r.que;
-  const titulo = NOMBRE[clase] || 'Número';
-  let det = '';
+  const clase = r.que === 'ruc' ? (r.tipo || 'natural') : r.que;
+  const titulo = NOMBRE[r.que === 'ruc' ? r.tipo : clase] || (r.que === 'ruc' ? 'RUC' : 'Número');
+  let det = '', falla = null, mensaje = '';
   if (r.que === 'claveAcceso' && r.datos) {
     const d = r.datos;
     det = dato('Fecha', d.fecha) + dato('Comprobante', d.nombreComprobante || d.tipoComprobante) + dato('RUC', d.ruc, true) +
@@ -232,24 +287,63 @@ function revisar() {
   } else if (r.valido) {
     det = dato('Provincia', r.provincia) + (r.establecimiento ? dato('Establecimiento', r.establecimiento, true) : '');
   }
+  if (!r.valido) {
+    const hallada = PARTE_DEL_ERROR.find(([re]) => re.test(r.error));
+    mensaje = r.error + '.';
+    if (hallada) {
+      falla = {parte: hallada[1]};
+      if (hallada[1] === 'Verificador') {
+        const e = esperado(clase, v);
+        if (e === 10) mensaje = `${r.error}: con estos dígitos ningún verificador es posible.`;
+        else if (e != null) { mensaje = `${r.error}: con estos dígitos debería ser ${e}.`; falla.nota = `debe ser ${e}`; }
+      }
+    }
+  }
   const estado = `${r.valido}|${titulo}`;
-  $('#res').innerHTML = `<div class="veredicto"><b class="sello ${r.valido ? 'ok' : 'mal'}${estado !== anterior && !quieto ? ' nuevo' : ''}">${r.valido ? 'Válido' : 'No válido'}</b><span class="que">${esc(titulo)}</span></div>
-    ${PARTES[clase] ? tira(v, PARTES[clase]) : ''}${r.valido ? '' : `<p class="error">${esc(r.error)}</p>`}${det ? `<dl class="datos">${det}</dl>` : ''}`;
+  $('#res').innerHTML = veredicto(r.valido ? 'ok' : 'mal', r.valido ? 'Válido' : 'No válido', titulo, estado !== anterior) +
+    (r.valido ? '' : `<p class="error">${esc(mensaje)}</p>`) + (PARTES[clase] ? tira(v, PARTES[clase], falla) : '') +
+    (det ? `<dl class="datos">${det}</dl>` : '');
   anterior = estado;
 }
 $('#num').addEventListener('input', revisar);
+$('#num').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+addEventListener('resize', () => ajustarAlto($('#num')));
 
 // Generador de clave de acceso
 $('#gTipo').innerHTML = Object.entries(ec.TIPOS_COMPROBANTE).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 const hoy = new Date(); $('#gFecha').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 let codigo = Math.floor(Math.random() * 1e8);
+const LIMITES = [['#gEst', 'El establecimiento', 999], ['#gPto', 'El punto de emisión', 999], ['#gSec', 'El secuencial', 999999999]];
+function problema() {
+  // Revisa campo por campo para decir cuál está mal y cómo arreglarlo
+  if (!$('#gFecha').value) return ['#gFecha', 'Elige la fecha del comprobante.'];
+  const ruc = $('#gRuc').value.trim();
+  if (!/^\d+$/.test(ruc)) return ['#gRuc', 'El RUC del emisor lleva solo dígitos.'];
+  if (ruc.length !== 13) return ['#gRuc', `El RUC del emisor debe tener 13 dígitos; tiene ${ruc.length}.`];
+  const r = ec.validarRuc(ruc, {verificarDigito: false});
+  if (!r.valido) return ['#gRuc', `RUC del emisor: ${r.error.charAt(0).toLowerCase() + r.error.slice(1)}.`];
+  for (const [sel, nombre, max] of LIMITES) {
+    const n = Number($(sel).value);
+    if (!Number.isInteger(n) || n < 1 || n > max) return [sel, `${nombre} va de 1 a ${max.toLocaleString('es-EC')}.`];
+  }
+  return null;
+}
 function generar() {
-  try {
-    const [a, m, d] = $('#gFecha').value.split('-');
-    const c = ec.generarClaveAcceso({fecha: `${d}/${m}/${a}`, tipoComprobante: $('#gTipo').value, ruc: $('#gRuc').value.trim(), ambiente: $('#gAmb').value,
-      establecimiento: $('#gEst').value, puntoEmision: $('#gPto').value, secuencial: $('#gSec').value, codigoNumerico: codigo});
-    $('#gOut').textContent = c; $('#gOut').classList.remove('mal');
-  } catch (e) { $('#gOut').textContent = e.message; $('#gOut').classList.add('mal'); }
+  document.querySelectorAll('#gen [aria-invalid]').forEach(el => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); });
+  const p = problema();
+  let ok = false;
+  if (p) {
+    $(p[0]).setAttribute('aria-invalid', 'true'); $(p[0]).setAttribute('aria-describedby', 'gOut');
+    $('#gOut').textContent = p[1]; $('#gOut').classList.add('mal');
+  } else {
+    try {
+      const [a, m, d] = $('#gFecha').value.split('-');
+      const c = ec.generarClaveAcceso({fecha: `${d}/${m}/${a}`, tipoComprobante: $('#gTipo').value, ruc: $('#gRuc').value.trim(), ambiente: $('#gAmb').value,
+        establecimiento: $('#gEst').value, puntoEmision: $('#gPto').value, secuencial: $('#gSec').value, codigoNumerico: codigo});
+      $('#gOut').textContent = c; $('#gOut').classList.remove('mal'); ok = true;
+    } catch (e) { $('#gOut').textContent = e.message; $('#gOut').classList.add('mal'); }
+  }
+  $('#gCopy').disabled = $('#gVer').disabled = !ok;
 }
 $('#gen').addEventListener('input', generar);
 $('#gOtra').addEventListener('click', () => { codigo = Math.floor(Math.random() * 1e8); generar(); });
@@ -265,7 +359,10 @@ function iva() {
   const tarifa = Number($('#iTar').value);
   $('#iEt').textContent = `IVA ${tarifa} %`;
   try {
-    const r = ec.calcularIva($('#iVal').value || 0, {tarifa, incluido: $('#iInc').checked});
+    const valor = $('#iVal').value;
+    if (Number(valor) < 0) $('#iVal').setAttribute('aria-invalid', 'true'); else $('#iVal').removeAttribute('aria-invalid');
+    if (valor === '' || Number(valor) < 0) throw new Error('sin valor');
+    const r = ec.calcularIva(valor, {tarifa, incluido: $('#iInc').checked});
     $('#iBase').textContent = usd(r.base); $('#iIva').textContent = usd(r.iva); $('#iTot').textContent = usd(r.total);
   } catch { $('#iBase').textContent = $('#iIva').textContent = $('#iTot').textContent = '—'; }
 }
