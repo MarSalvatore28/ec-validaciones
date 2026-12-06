@@ -3,76 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ec-validaciones</title>
+<title>ec-validaciones · cédula, RUC y clave de acceso del SRI</title>
 <meta name="description" content="Valida cédula, RUC y clave de acceso del SRI de Ecuador. Librería open source sin dependencias.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f2eee4">
+<link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* VOICE herramienta para desarrolladores, precisa y sobria
-   IDEA el número de un documento revisado dígito por dígito, con su veredicto
-   PICTURE el número escrito en grande, cada dígito en su casilla coloreada según la parte a la que pertenece
-   COLOUR tinta azul noche, papel blanco, amarillo como acento de lo válido, rojo para el error
-   TYPE IBM Plex Mono para los números, IBM Plex Sans para el texto
-   LAYOUT título modesto, campo grande con el resultado debajo; luego generador e IVA lado a lado; en el celular, en una columna */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#0f1c33,#e8edf6);--ink2:light-dark(#5a6680,#97a3bb);--line:light-dark(#dfe4ee,#243049);--card:light-dark(#f6f8fc,#131c30);--azul:#1f4fd1;--ok:#ffc300;--okink:#4a3a00;--mal:#d0342c;--p1:light-dark(#e3ebff,#1b2c55);--p2:light-dark(#fff3c4,#3d3510);--p3:light-dark(#e2f6ea,#123826);--p4:light-dark(#fde4e2,#43201d);--p5:light-dark(#efe6ff,#2c2350)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(fonts/martian-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{
+  color-scheme:light;
+  --papel:#f2eee4;--tinta:#16181d;--tinta2:#5b5d63;--regla:rgba(22,24,29,.16);
+  --verde:#0c5a43;--rojo:#d23a20;
+  --p1:#d8e5db;--p2:#eddfc0;--p3:#dcdfe9;--p4:#f5d2c6;--p5:#e4dccb;
+  --sans:"Archivo",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,Consolas,monospace;
+  --xl:clamp(30px,5.2vw,60px);--l:clamp(22px,2.4vw,28px);--m:17px;--s:14px;
+  --pad:max(5vw,20px)
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1080px;margin:0 auto}
-h1{font:700 clamp(30px,4vw,44px)/1.05 "IBM Plex Sans";letter-spacing:-.02em;margin:0 0 8px}
-.lead{color:var(--ink2);margin:0 0 22px;max-width:62ch}
-code,.mono{font-family:"IBM Plex Mono",monospace}
-.campo{width:100%;font:500 clamp(20px,3.2vw,30px) "IBM Plex Mono",monospace;padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);letter-spacing:.04em}
-.campo:focus{outline:none;border-color:var(--azul)}
-.ejemplos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.ejemplos button,.btn{font:500 14px "IBM Plex Sans";min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.btn.main{background:var(--azul);border-color:var(--azul);color:#fff}
-.res{margin-top:18px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:18px;min-height:150px}
-.veredicto{display:flex;align-items:center;gap:10px;font:600 20px/1.2 "IBM Plex Sans";margin-bottom:14px}
-.sello{font:700 13px "IBM Plex Sans";padding:5px 10px;border-radius:8px}
-.sello.ok{background:var(--ok);color:var(--okink)}.sello.mal{background:var(--mal);color:#fff}
-.digitos{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:12px}
-.d{font:500 clamp(15px,2.2vw,20px) "IBM Plex Mono";width:1.55em;text-align:center;padding:6px 0;border-radius:6px}
-.leyenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2);margin-bottom:12px}
-.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
-dt{color:var(--ink2)}dd{margin:0;font-weight:500}
-.vacio{color:var(--ink2)}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.panel{border:1.5px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
-.panel h2{font:600 19px/1.2 "IBM Plex Sans";margin:0 0 14px}
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
-input,select{font:16px "IBM Plex Sans";height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 var(--m)/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;font-weight:760;font-stretch:112%;letter-spacing:-.01em;font-size:var(--l)}
+p,dl,dd{margin:0}
+a{color:inherit;text-underline-offset:.22em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono)}
+
+.top{border-bottom:1px solid var(--regla)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.marca{font:600 var(--s)/1 var(--mono);text-decoration:none;margin-right:auto;display:inline-flex;align-items:center;min-height:44px}
+.top nav{display:flex}
+.top nav a{font:500 var(--s)/1 var(--sans);color:var(--tinta2);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
+.top nav a:hover{color:var(--tinta);text-decoration:underline}
+
+.validador{padding-top:clamp(36px,6vw,80px);padding-bottom:clamp(56px,7vw,96px)}
+.validador h1{max-width:26ch}
+.lead{color:var(--tinta2);max-width:60ch;margin:12px 0 clamp(32px,5vw,56px)}
+.etq{display:block;font:500 var(--s)/1.3 var(--sans);color:var(--tinta2)}
+.campo{display:block;width:100%;font:500 var(--xl)/1.25 var(--mono);letter-spacing:-.03em;padding:6px 0 10px;border:0;border-bottom:3px solid var(--tinta);border-radius:0;background:transparent;color:var(--tinta)}
+.campo.larga{font-size:var(--l);padding:22px 0 14px}
+.campo:focus{outline:none;border-bottom-color:var(--verde)}
+.campo:focus-visible{box-shadow:0 3px 0 var(--verde)}
+.ejemplos{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ejemplos .etq{margin-right:6px}
+.ejemplos button{font:500 var(--s)/1 var(--sans);min-height:44px;padding:0 10px;background:none;border:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+.ejemplos button:hover{color:var(--verde);text-decoration-style:solid}
+.res{margin-top:clamp(36px,5vw,56px);min-height:230px}
+.veredicto{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:26px}
+.sello{font:800 var(--l)/1.05 var(--sans);font-stretch:120%;display:inline-flex;align-items:center;gap:.35em}
+.sello::before{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor}
+.sello.ok{color:var(--verde)}
+.sello.mal{color:var(--rojo)}
+.sello.nuevo{animation:sello .3s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes sello{from{transform:scale(1.3);opacity:0}}
+.que{font:400 var(--l)/1.05 var(--sans)}
+.vacio{color:var(--tinta2)}
+.tira{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px 8px}
+.seg{display:flex;flex-direction:column}
+.cels{display:flex;justify-content:center;background:var(--c);border-bottom:2px solid var(--tinta)}
+.d{font:500 var(--l)/1 var(--mono);width:1.3em;padding:.5em 0;text-align:center}
+.d+.d{border-left:1px solid rgba(22,24,29,.13)}
+.rot{font:500 var(--s)/1.2 var(--sans);font-stretch:85%;color:var(--tinta2);padding-top:7px;white-space:nowrap}
+.p1{--c:var(--p1)}.p2{--c:var(--p2)}.p3{--c:var(--p3)}.p5{--c:var(--p5)}
+.p4{--c:var(--p4)}
+.p4 .cels{border-bottom-color:var(--rojo)}
+.error{color:var(--rojo);font-weight:600;margin-top:22px;padding-left:12px;border-left:3px solid var(--rojo);max-width:60ch}
+.datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 28px;margin-top:30px;border-top:1px solid var(--regla)}
+.datos div{padding:12px 0;border-bottom:1px solid var(--regla)}
+.datos dt{font-size:var(--s);color:var(--tinta2)}
+.datos dd{font-weight:600;margin-top:2px}
+.datos dd.mono{font-weight:500;font-size:var(--s);padding-top:3px}
+.nota{font-size:var(--s);color:var(--tinta2);margin-top:28px}
+
+.herr{border-top:3px solid var(--tinta)}
+.herr .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px clamp(40px,6vw,88px);padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(64px,8vw,112px)}
+.herr h2{margin-bottom:8px}
+.herr .sub{color:var(--tinta2);margin-bottom:28px;max-width:46ch}
+.col-iva{border-left:1px solid var(--regla);padding-left:clamp(28px,4vw,56px)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+label{display:grid;gap:2px;font:500 var(--s)/1.3 var(--sans);color:var(--tinta2)}
+.form input:not([type=checkbox]),.form select{font:500 var(--m)/1 var(--sans);height:44px;padding:0 2px;border:0;border-bottom:1.5px solid var(--tinta);border-radius:0;background:transparent;color:var(--tinta);width:100%}
+select{appearance:none;padding-right:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316181d' stroke-width='1.6'/%3E%3C/svg%3E") right 4px center no-repeat}
+.form input:not([type=checkbox]):focus,.form select:focus{outline:none;border-bottom-color:var(--verde);box-shadow:0 1.5px 0 var(--verde)}
 .full{grid-column:1/-1}
-.salida{font:500 15px "IBM Plex Mono";overflow-wrap:anywhere;background:var(--bg);border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;min-height:44px}
-.fila{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.iva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.iva div{background:var(--bg);border-radius:10px;padding:10px;border:1.5px solid var(--line)}
-.iva small{display:block;color:var(--ink2);font-size:13px}.iva b{font:600 22px "IBM Plex Mono";white-space:nowrap}
-pre{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;font:14px/1.5 "IBM Plex Mono"}
-footer{color:var(--ink2);font-size:14px}
-a{color:var(--azul)}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
-@media(max-width:480px){.form{grid-template-columns:1fr}.iva{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--tinta);font-size:var(--m);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--verde);margin:0}
+.salida{font:500 var(--m)/1.5 var(--mono);word-break:break-all;margin-top:28px;padding:14px 0;border-top:1px solid var(--regla);border-bottom:1px solid var(--regla);min-height:44px}
+.salida.mal{color:var(--rojo);font-family:var(--sans);word-break:normal}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.btn{font:600 var(--s)/1 var(--sans);min-height:44px;padding:0 18px;border:1.5px solid var(--tinta);border-radius:0;background:transparent;cursor:pointer}
+.btn:hover{background:var(--tinta);color:var(--papel)}
+.btn.main{background:var(--tinta);color:var(--papel)}
+.btn.main:hover{background:var(--verde);border-color:var(--verde)}
+.cuenta{margin-top:28px}
+.cuenta div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px dotted rgba(22,24,29,.35)}
+.cuenta span{color:var(--tinta2)}
+.cuenta b{font:500 var(--m)/1 var(--mono)}
+.cuenta .total{border-top:3px double var(--tinta);border-bottom:0;margin-top:8px;padding-top:16px}
+.cuenta .total span{color:var(--tinta);font-weight:700}
+.cuenta .total b{font-size:var(--l);font-weight:600}
+
+.usar{background:var(--tinta);color:var(--papel);padding:clamp(56px,7vw,96px) 0 40px}
+.usar :focus-visible{outline-color:#f08a74}
+.usar h2{margin-bottom:24px}
+pre{font:400 var(--s)/1.75 var(--mono);overflow-x:auto;margin:0;padding:24px 0;border-top:1px solid rgba(242,238,228,.2);border-bottom:1px solid rgba(242,238,228,.2)}
+pre .c{color:#9a9c9f}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:32px;font-size:var(--s);color:#bdb9af}
+.pie a{color:var(--papel);display:inline-flex;align-items:center;min-height:44px}
+
+@media(max-width:860px){
+  .herr .wrap{grid-template-columns:1fr}
+  .col-iva{border-left:0;padding-left:0;border-top:1px solid var(--regla);padding-top:48px}
+}
+@media(max-width:560px){
+  .top nav a:not(:last-child){display:none}
+  .d{font-size:var(--m);width:1.4em}
+  .ejemplos .etq{flex-basis:100%}
+  .ejemplos button{padding:0 18px 0 0}
+  .pie{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.sello.nuevo{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="#">ec-validaciones</a>
+  <nav aria-label="Secciones"><a href="#generar">Generar clave</a><a href="#iva">IVA</a><a href="#usar">Instalar</a><a href="https://github.com/MarSalvatore28/ec-validaciones">GitHub</a></nav>
+</div></header>
 <main>
-<section class="band"><div class="wrap">
-  <h1>ec-validaciones</h1>
-  <p class="lead">Escribe una <b>cédula</b>, un <b>RUC</b> o una <b>clave de acceso</b> del SRI y te digo qué es, si es válido y por qué. Librería en JavaScript, sin dependencias, para Node y el navegador.</p>
-  <input class="campo" id="num" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Cédula, RUC o clave de acceso" value="0498190936001">
-  <div class="ejemplos" id="ejemplos" aria-label="Ejemplos"></div>
+<section class="wrap validador">
+  <h1>Cédula, RUC y clave de acceso del SRI</h1>
+  <p class="lead">Escribe el número y te digo qué es, si es válido y por qué. Librería en JavaScript, sin dependencias, para Node y el navegador.</p>
+  <label class="etq" for="num">Número</label>
+  <input class="campo" id="num" inputmode="numeric" autocomplete="off" spellcheck="false" value="0498190936001">
+  <div class="ejemplos"><span class="etq">Prueba con</span><span id="ejemplos" style="display:contents"></span></div>
   <div class="res" id="res" aria-live="polite"></div>
-  <p class="vacio" style="font-size:13px;margin:8px 0 0">Los ejemplos son números ficticios que cumplen las reglas. Nada sale de tu navegador.</p>
-</div></section>
+  <p class="nota">Los ejemplos son números ficticios que cumplen las reglas. Nada sale de tu navegador.</p>
+</section>
 
-<section class="band" style="padding-top:0"><div class="wrap cols">
-  <div class="panel">
+<section class="herr"><div class="wrap">
+  <div id="generar">
     <h2>Generar clave de acceso</h2>
+    <p class="sub">Los 49 dígitos con su verificador, listos para un comprobante de prueba.</p>
     <form class="form" id="gen">
       <label>Fecha<input id="gFecha" type="date" required></label>
       <label>Comprobante<select id="gTipo"></select></label>
@@ -82,43 +154,49 @@ a{color:var(--azul)}
       <label>Establecimiento<input id="gEst" type="number" min="1" value="1" required></label>
       <label>Punto de emisión<input id="gPto" type="number" min="1" value="1" required></label>
     </form>
-    <div class="salida mono" id="gOut"></div>
+    <div class="salida" id="gOut" aria-live="polite"></div>
     <div class="fila"><button class="btn main" id="gCopy" type="button">Copiar</button><button class="btn" id="gOtra" type="button">Otro código</button><button class="btn" id="gVer" type="button">Revisarla arriba</button></div>
   </div>
-  <div class="panel">
+  <div class="col-iva" id="iva">
     <h2>IVA</h2>
+    <p class="sub">Separa el impuesto de un precio o súmalo a una base.</p>
     <form class="form" id="ivaF">
       <label>Valor (USD)<input id="iVal" type="number" step="0.01" min="0" value="20.98"></label>
       <label>Tarifa<select id="iTar"><option value="15">15 %</option><option value="5">5 %</option><option value="0">0 %</option></select></label>
-      <label class="full" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input id="iInc" type="checkbox" checked style="width:20px;height:20px"> El valor ya incluye IVA</label>
+      <label class="full check"><input id="iInc" type="checkbox" checked> El valor ya incluye IVA</label>
     </form>
-    <div class="iva"><div><small>Base</small><b id="iBase"></b></div><div><small>IVA</small><b id="iIva"></b></div><div><small>Total</small><b id="iTot"></b></div></div>
+    <div class="cuenta">
+      <div><span>Base imponible</span><b id="iBase"></b></div>
+      <div><span id="iEt">IVA</span><b id="iIva"></b></div>
+      <div class="total"><span>Total</span><b id="iTot"></b></div>
+    </div>
   </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2 style="font:600 22px 'IBM Plex Sans';margin:0 0 10px">Úsala en tu proyecto</h2>
+<section class="usar" id="usar"><div class="wrap">
+  <h2>Úsala en tu proyecto</h2>
   <pre>npm install ec-validaciones
 
 import { validarRuc, validarClaveAcceso, generarClaveAcceso, calcularIva } from 'ec-validaciones';
 
-validarRuc('0498190936001');          // { valido: true, tipo: 'privada', provincia: 'Azuay', ... }
-validarClaveAcceso(clave).datos;      // { fecha, nombreComprobante, ruc, ambiente, numero, ... }
-calcularIva(20.98, { incluido: true }); // { base: 18.24, iva: 2.74, total: 20.98 }</pre>
-  <footer><p>Código y documentación: <a href="https://github.com/MarSalvatore28/ec-validaciones">github.com/MarSalvatore28/ec-validaciones</a> · Licencia MIT · Hecho por Marlo Valle</p></footer>
+validarRuc('0498190936001');            <span class="c">// { valido: true, tipo: 'privada', provincia: 'Azuay', ... }</span>
+validarClaveAcceso(clave).datos;        <span class="c">// { fecha, nombreComprobante, ruc, ambiente, numero, ... }</span>
+calcularIva(20.98, { incluido: true }); <span class="c">// { base: 18.24, iva: 2.74, total: 20.98 }</span></pre>
+  <footer class="pie"><span>Licencia MIT · Hecho por Marlo Valle</span><a href="https://github.com/MarSalvatore28/ec-validaciones">github.com/MarSalvatore28/ec-validaciones</a></footer>
 </div></section>
 </main>
 <script type="module">
 import * as ec from '../src/index.js';
 {
 const $ = s => document.querySelector(s);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const EJ = [['Cédula', '0929083012'], ['RUC natural', '0929083012001'], ['RUC sociedad', '0498190936001'], ['RUC pública', '1264323130001'],
   ['Clave de acceso', '0112202601092908301200110010010000001231234567810'], ['Con error', '0929083013']];
 $('#ejemplos').innerHTML = EJ.map(([n, v]) => `<button type="button" data-v="${v}">${n}</button>`).join('');
 $('#ejemplos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { $('#num').value = b.dataset.v; revisar(); } });
 
-// Partes de cada número, para pintar cada dígito según a qué pertenece
+// Partes de cada número: cuántos dígitos, tono y rótulo
 const PARTES = {
   cedula: [[2, 'p1', 'Provincia'], [1, 'p2', 'Tercer dígito'], [6, 'p3', 'Número'], [1, 'p4', 'Verificador']],
   natural: [[2, 'p1', 'Provincia'], [1, 'p2', 'Tercer dígito'], [6, 'p3', 'Número'], [1, 'p4', 'Verificador'], [3, 'p5', 'Establecimiento']],
@@ -126,29 +204,38 @@ const PARTES = {
   publica: [[2, 'p1', 'Provincia'], [1, 'p2', 'Tipo (6)'], [5, 'p3', 'Número'], [1, 'p4', 'Verificador'], [4, 'p5', 'Establecimiento']],
   claveAcceso: [[8, 'p1', 'Fecha'], [2, 'p2', 'Comprobante'], [13, 'p3', 'RUC'], [1, 'p2', 'Ambiente'], [6, 'p5', 'Serie'], [9, 'p1', 'Secuencial'], [8, 'p3', 'Código'], [1, 'p2', 'Emisión'], [1, 'p4', 'Verificador']]
 };
-function digitos(v, partes) {
+function tira(v, partes) {
   let i = 0, html = '';
-  for (const [n, c] of partes) { for (let k = 0; k < n && i < v.length; k++, i++) html += `<span class="d" style="background:var(--${c})">${esc(v[i])}</span>`; }
-  while (i < v.length) html += `<span class="d">${esc(v[i++])}</span>`;
-  const vistos = new Map(); partes.forEach(([, c, nombre]) => { if (!vistos.has(nombre)) vistos.set(nombre, c); });
-  return `<div class="digitos">${html}</div><div class="leyenda">${[...vistos].map(([n, c]) => `<span><i style="background:var(--${c})"></i>${esc(n)}</span>`).join('')}</div>`;
+  for (const [n, c, nombre] of partes) {
+    let cel = '';
+    for (let k = 0; k < n && i < v.length; k++, i++) cel += `<span class="d">${esc(v[i])}</span>`;
+    if (cel) html += `<li class="seg ${c}"><span class="cels">${cel}</span><span class="rot">${esc(nombre)}</span></li>`;
+  }
+  return `<ol class="tira" aria-label="Partes del número">${html}</ol>`;
 }
+const dato = (t, v, mono) => `<div><dt>${t}</dt><dd${mono ? ' class="mono"' : ''}>${esc(v)}</dd></div>`;
 const NOMBRE = {cedula: 'Cédula', claveAcceso: 'Clave de acceso', natural: 'RUC de persona natural', privada: 'RUC de sociedad privada', publica: 'RUC de entidad pública'};
+let anterior = '';
 function revisar() {
-  const v = $('#num').value.replace(/[\s.-]/g, '');
-  if (!v) { $('#res').innerHTML = '<p class="vacio">Escribe un número o toca un ejemplo.</p>'; return; }
+  const campo = $('#num');
+  const v = campo.value.replace(/[\s.-]/g, '');
+  campo.classList.toggle('larga', v.length > 20);
+  if (!v) { $('#res').innerHTML = '<p class="vacio">Escribe un número o toca un ejemplo.</p>'; anterior = ''; return; }
   const r = ec.identificar(v);
   const clase = r.que === 'ruc' ? r.tipo : r.que;
   const titulo = NOMBRE[clase] || 'Número';
   let det = '';
   if (r.que === 'claveAcceso' && r.datos) {
     const d = r.datos;
-    det = `<dl><dt>Fecha</dt><dd>${esc(d.fecha)}</dd><dt>Comprobante</dt><dd>${esc(d.nombreComprobante || d.tipoComprobante)}</dd><dt>RUC</dt><dd class="mono">${esc(d.ruc)}</dd><dt>Ambiente</dt><dd>${d.ambiente === 'produccion' ? 'Producción' : d.ambiente === 'pruebas' ? 'Pruebas' : '—'}</dd><dt>Número</dt><dd class="mono">${esc(d.numero)}</dd></dl>`;
+    det = dato('Fecha', d.fecha) + dato('Comprobante', d.nombreComprobante || d.tipoComprobante) + dato('RUC', d.ruc, true) +
+      dato('Ambiente', d.ambiente === 'produccion' ? 'Producción' : d.ambiente === 'pruebas' ? 'Pruebas' : '—') + dato('Número', d.numero, true);
   } else if (r.valido) {
-    det = `<dl><dt>Provincia</dt><dd>${esc(r.provincia)}</dd>${r.establecimiento ? `<dt>Establecimiento</dt><dd class="mono">${esc(r.establecimiento)}</dd>` : ''}</dl>`;
+    det = dato('Provincia', r.provincia) + (r.establecimiento ? dato('Establecimiento', r.establecimiento, true) : '');
   }
-  $('#res').innerHTML = `<div class="veredicto"><span class="sello ${r.valido ? 'ok' : 'mal'}">${r.valido ? 'Válido' : 'No válido'}</span>${esc(titulo)}</div>
-    ${PARTES[clase] ? digitos(v, PARTES[clase]) : ''}${r.valido ? '' : `<p style="margin:0 0 10px;color:var(--mal);font-weight:500">${esc(r.error)}</p>`}${det}`;
+  const estado = `${r.valido}|${titulo}`;
+  $('#res').innerHTML = `<div class="veredicto"><b class="sello ${r.valido ? 'ok' : 'mal'}${estado !== anterior && !quieto ? ' nuevo' : ''}">${r.valido ? 'Válido' : 'No válido'}</b><span class="que">${esc(titulo)}</span></div>
+    ${PARTES[clase] ? tira(v, PARTES[clase]) : ''}${r.valido ? '' : `<p class="error">${esc(r.error)}</p>`}${det ? `<dl class="datos">${det}</dl>` : ''}`;
+  anterior = estado;
 }
 $('#num').addEventListener('input', revisar);
 
@@ -161,12 +248,12 @@ function generar() {
     const [a, m, d] = $('#gFecha').value.split('-');
     const c = ec.generarClaveAcceso({fecha: `${d}/${m}/${a}`, tipoComprobante: $('#gTipo').value, ruc: $('#gRuc').value.trim(), ambiente: $('#gAmb').value,
       establecimiento: $('#gEst').value, puntoEmision: $('#gPto').value, secuencial: $('#gSec').value, codigoNumerico: codigo});
-    $('#gOut').textContent = c; $('#gOut').style.color = '';
-  } catch (e) { $('#gOut').textContent = e.message; $('#gOut').style.color = 'var(--mal)'; }
+    $('#gOut').textContent = c; $('#gOut').classList.remove('mal');
+  } catch (e) { $('#gOut').textContent = e.message; $('#gOut').classList.add('mal'); }
 }
 $('#gen').addEventListener('input', generar);
 $('#gOtra').addEventListener('click', () => { codigo = Math.floor(Math.random() * 1e8); generar(); });
-$('#gVer').addEventListener('click', () => { if (/^\d{49}$/.test($('#gOut').textContent)) { $('#num').value = $('#gOut').textContent; revisar(); $('#num').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
+$('#gVer').addEventListener('click', () => { if (/^\d{49}$/.test($('#gOut').textContent)) { $('#num').value = $('#gOut').textContent; revisar(); $('#num').scrollIntoView({behavior: quieto ? 'auto' : 'smooth', block: 'center'}); } });
 $('#gCopy').addEventListener('click', async e => {
   try { await navigator.clipboard.writeText($('#gOut').textContent); e.target.textContent = 'Copiada'; } catch { e.target.textContent = 'No se pudo copiar'; }
   setTimeout(() => { e.target.textContent = 'Copiar'; }, 1500);
@@ -175,8 +262,10 @@ $('#gCopy').addEventListener('click', async e => {
 // IVA
 const usd = n => '$' + n.toFixed(2);
 function iva() {
+  const tarifa = Number($('#iTar').value);
+  $('#iEt').textContent = `IVA ${tarifa} %`;
   try {
-    const r = ec.calcularIva($('#iVal').value || 0, {tarifa: Number($('#iTar').value), incluido: $('#iInc').checked});
+    const r = ec.calcularIva($('#iVal').value || 0, {tarifa, incluido: $('#iInc').checked});
     $('#iBase').textContent = usd(r.base); $('#iIva').textContent = usd(r.iva); $('#iTot').textContent = usd(r.total);
   } catch { $('#iBase').textContent = $('#iIva').textContent = $('#iTot').textContent = '—'; }
 }
