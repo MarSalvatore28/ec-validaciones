@@ -166,8 +166,12 @@ export const redondear = n => Math.round((Number(n) + Number.EPSILON) * 100) / 1
 
 /**
  * IVA de un valor. Con incluido: true, separa el IVA de un precio que ya lo incluye.
+ * La tarifa va en porcentaje: 15 para el 15 %. Con 0.15 calcula el 0,15 %.
  * calcularIva(100) → {base: 100, iva: 15, total: 115}
+ * calcularIva(100, {tarifa: 5}) → {base: 100, iva: 5, total: 105}
  * calcularIva(115, {incluido: true}) → {base: 100, iva: 15, total: 115}
+ * @param {number|string} valor
+ * @param {{tarifa?: number, incluido?: boolean}} [opciones] tarifa en porcentaje (15 por defecto)
  */
 export function calcularIva(valor, {tarifa = 15, incluido = false} = {}) {
   const v = Number(valor), t = Number(tarifa) / 100;

@@ -99,6 +99,9 @@ p{text-wrap:pretty}
 .datos dd{font-weight:600;margin-top:2px}
 .datos dd.mono{font-weight:500;font-size:var(--s);padding-top:3px}
 .nota{font-size:var(--s);color:var(--tinta2);margin-top:28px}
+.nota code{font:400 13px/1.6 var(--mono);color:var(--tinta);overflow-wrap:anywhere}
+.nota .llamada{display:block;margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .herr{border-top:3px solid var(--tinta)}
 .herr .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px clamp(40px,6vw,88px);padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(64px,8vw,112px)}
@@ -146,7 +149,7 @@ pre .ag{display:none}
   .col-iva{border-left:0;padding-left:0;border-top:1px solid var(--regla);padding-top:48px}
 }
 /* El código se rearma cuando no cabe en una línea: mismos ejemplos, líneas más cortas */
-@media(max-width:960px){
+@media(max-width:1100px){
   pre .an{display:none}
   pre .ag{display:inline}
 }
@@ -179,7 +182,8 @@ pre .ag{display:none}
   <div class="cab-campo"><label class="etq" for="num">Número</label><span class="contador" id="contador" aria-live="off"></span></div>
   <textarea class="campo" id="num" rows="1" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="contador">0498190936001</textarea>
   <div class="ejemplos"><span class="etq">Prueba con</span><span id="ejemplos" style="display:contents"></span></div>
-  <div class="res" id="res" aria-live="polite"></div>
+  <div class="res" id="res"></div>
+  <p class="sr" id="anuncio" aria-live="polite"></p>
   <p class="nota">Los ejemplos son números ficticios que cumplen las reglas. Nada sale de tu navegador.</p>
 </section>
 
@@ -212,6 +216,7 @@ pre .ag{display:none}
       <div><span id="iEt">IVA</span><b id="iIva"></b></div>
       <div class="total"><span>Total</span><b id="iTot"></b></div>
     </div>
+    <p class="nota">La tarifa va en porcentaje: <code>15</code>, no <code>0.15</code>. Esta cuenta, en código:<code class="llamada" id="iCod">calcularIva(20.98, { tarifa: 15, incluido: true })</code></p>
   </div>
 </div></section>
 
@@ -227,7 +232,7 @@ import {<span class="an"> </span><span class="ag">
 
 validarRuc('0498190936001');<span class="an">            </span><span class="ag">
 </span><span class="c">// { valido: true, tipo: 'privada',<span class="an"> </span><span class="ag">
-//   </span>provincia: 'Azuay', ... }</span><span class="ag">
+//   </span>provincia: 'Carchi', ... }</span><span class="ag">
 </span>
 validarClaveAcceso(clave).datos;<span class="an">        </span><span class="ag">
 </span><span class="c">// { fecha, nombreComprobante, ruc,<span class="an"> </span><span class="ag">
@@ -235,7 +240,12 @@ validarClaveAcceso(clave).datos;<span class="an">        </span><span class="ag"
 </span>
 calcularIva(20.98, { incluido: true });<span class="an"> </span><span class="ag">
 </span><span class="c">// { base: 18.24, iva: 2.74,<span class="an"> </span><span class="ag">
-//   </span>total: 20.98 }</span></pre>
+//   </span>total: 20.98 }</span>
+
+<span class="c">// La tarifa va en porcentaje:<span class="an"> </span><span class="ag">
+// </span>5 es 5 % (no 0.05)</span>
+calcularIva(100, { tarifa: 5 });<span class="an">        </span><span class="ag">
+</span><span class="c">// { base: 100, iva: 5, total: 105 }</span></pre>
   <footer class="pie"><span>Licencia MIT · Hecho por Marlo Valle</span><a href="https://github.com/MarSalvatore28/ec-validaciones">github.com/MarSalvatore28/ec-validaciones</a></footer>
 </div></section>
 </main>
@@ -248,7 +258,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 const EJ = [['Cédula', '0929083012'], ['RUC natural', '0929083012001'], ['RUC sociedad', '0498190936001'], ['RUC pública', '1264323130001'],
   ['Clave de acceso', '0112202601092908301200110010010000001231234567810'], ['Con error', '0929083013']];
 $('#ejemplos').innerHTML = EJ.map(([n, v]) => `<button type="button" data-v="${v}">${n}</button>`).join('');
-$('#ejemplos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { $('#num').value = b.dataset.v; revisar(); } });
+$('#ejemplos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { $('#num').value = b.dataset.v; revisar(); anunciarResultado(); } });
 
 // Partes de cada número: cuántos dígitos, tono y rótulo
 const PARTES = {
@@ -282,6 +292,16 @@ function tira(v, partes, falla) {
   return `<ol class="tira" aria-label="Partes del número">${html}</ol>`;
 }
 let anterior = '';
+// Un solo aviso para lectores de pantalla cuando se deja de escribir, no uno por tecla
+let pausaAnuncio, ultimoAnuncio = '';
+function anunciar(texto) {
+  clearTimeout(pausaAnuncio);
+  pausaAnuncio = setTimeout(() => { if (texto !== ultimoAnuncio) $('#anuncio').textContent = ultimoAnuncio = texto; }, 800);
+}
+function anunciarResultado() {
+  const r = $('#res');
+  anunciar([r.querySelector('.sello'), r.querySelector('.que'), r.querySelector('.error, .aviso, .vacio')].filter(Boolean).map(e => e.textContent).join('. '));
+}
 function veredicto(clase, texto, titulo, nuevo) {
   return `<div class="veredicto"><b class="sello ${clase}${nuevo && !quieto ? ' nuevo' : ''}">${texto}</b><span class="que">${esc(titulo)}</span></div>`;
 }
@@ -347,7 +367,7 @@ function revisar() {
     (det ? `<dl class="datos">${det}</dl>` : '');
   anterior = estado;
 }
-$('#num').addEventListener('input', revisar);
+$('#num').addEventListener('input', () => { revisar(); anunciarResultado(); });
 $('#num').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
 addEventListener('resize', () => ajustarAlto($('#num')));
 
@@ -417,11 +437,14 @@ function iva() {
     const valor = leerMonto($('#iVal').value);
     if (Number.isNaN(valor)) $('#iVal').setAttribute('aria-invalid', 'true'); else $('#iVal').removeAttribute('aria-invalid');
     if (valor === null || Number.isNaN(valor)) throw new Error('sin valor');
-    const r = ec.calcularIva(Number(valor), {tarifa, incluido: $('#iInc').checked});
+    const incluido = $('#iInc').checked;
+    const r = ec.calcularIva(Number(valor), {tarifa, incluido});
     $('#iBase').textContent = usd(r.base); $('#iIva').textContent = usd(r.iva); $('#iTot').textContent = usd(r.total);
-  } catch { $('#iBase').textContent = $('#iIva').textContent = $('#iTot').textContent = '—'; }
+    $('#iCod').textContent = `calcularIva(${Number(valor)}, { tarifa: ${tarifa}${incluido ? ', incluido: true' : ''} })`;
+    return `Base ${usd(r.base)}, IVA ${usd(r.iva)}, total ${usd(r.total)}`;
+  } catch { $('#iBase').textContent = $('#iIva').textContent = $('#iTot').textContent = '—'; return 'Escribe un valor en dólares'; }
 }
-$('#ivaF').addEventListener('input', iva);
+$('#ivaF').addEventListener('input', () => anunciar(iva()));
 // Al salir del campo, el valor se escribe con punto, igual que los resultados
 $('#iVal').addEventListener('change', () => { const v = leerMonto($('#iVal').value); if (typeof v === 'string') $('#iVal').value = v; });
 $('#ivaF').addEventListener('submit', e => e.preventDefault());

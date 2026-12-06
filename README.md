@@ -45,6 +45,9 @@ validarClaveAcceso(clave).datos;
 calcularIva(20.98, { incluido: true });
 // { base: 18.24, iva: 2.74, total: 20.98 }
 
+calcularIva(100, { tarifa: 5 }); // la tarifa va en porcentaje
+// { base: 100, iva: 5, total: 105 }
+
 identificar('0929-083-012');
 // { que: 'cedula', valido: true, provincia: 'Guayas' }
 ```
@@ -60,9 +63,20 @@ Pasa siempre los números como **texto**: como número, `0912345678` pierde el c
 | `validarClaveAcceso(clave)` | 49 dígitos: fecha real, tipo de comprobante, RUC, ambiente y dígito verificador (módulo 11) |
 | `generarClaveAcceso(opciones)` | Arma la clave de 49 dígitos con su dígito verificador |
 | `desarmarClaveAcceso(clave)` | Separa la clave en fecha, comprobante, RUC, ambiente, serie, secuencial y código |
-| `calcularIva(valor, { tarifa, incluido })` | IVA con redondeo a 2 decimales; separa el IVA de un precio que ya lo incluye |
+| `calcularIva(valor, { tarifa, incluido })` | IVA con redondeo a 2 decimales; separa el IVA de un precio que ya lo incluye. `tarifa` va en porcentaje y por defecto es 15 |
 | `identificar(valor)` | Detecta si es cédula, RUC o clave de acceso, y la valida |
 | `PROVINCIAS`, `TIPOS_COMPROBANTE` | Tablas de códigos |
+
+### La tarifa del IVA va en porcentaje
+
+`tarifa` es el porcentaje tal como se escribe en la factura: `15`, `5` o `0`. No es una fracción: con `0.15` la función calcula el 0,15 % y no avisa, porque esa tarifa también es un número válido.
+
+```js
+calcularIva(100, { tarifa: 15 });   // { base: 100, iva: 15, total: 115 }
+calcularIva(100, { tarifa: 0.15 }); // { base: 100, iva: 0.15, total: 100.15 }: 0,15 %, no 15 %
+```
+
+Si tu sistema guarda la tarifa como fracción, multiplícala por 100 antes de pasarla.
 
 ### Sobre los RUC de sociedades
 

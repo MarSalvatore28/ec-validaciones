@@ -69,5 +69,17 @@ export function desarmarClaveAcceso(clave: string): DatosClave;
 export function validarClaveAcceso(clave: string): ResultadoClave;
 export function generarClaveAcceso(opciones: OpcionesClave): string;
 export function redondear(n: number): number;
-export function calcularIva(valor: number | string, opciones?: {tarifa?: number; incluido?: boolean}): Iva;
+/**
+ * IVA con redondeo a 2 decimales.
+ * @example calcularIva(100, {tarifa: 15}) // {base: 100, iva: 15, total: 115}
+ */
+export function calcularIva(
+  valor: number | string,
+  opciones?: {
+    /** Tarifa en porcentaje: 15 para el 15 % (por defecto). Con 0.15 calcula el 0,15 %. */
+    tarifa?: number;
+    /** true si el valor ya incluye el IVA y hay que separarlo. */
+    incluido?: boolean;
+  }
+): Iva;
 export function identificar(valor: string): (ResultadoCedula | ResultadoRuc | ResultadoClave) & {que?: 'cedula' | 'ruc' | 'claveAcceso'};
