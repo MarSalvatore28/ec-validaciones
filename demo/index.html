@@ -6,6 +6,21 @@
 <title>ec-validaciones · cédula, RUC y clave de acceso del SRI</title>
 <meta name="description" content="Valida cédula, RUC y clave de acceso del SRI de Ecuador. Librería open source sin dependencias.">
 <meta name="theme-color" content="#f2eee4">
+<link rel="canonical" href="https://ec-validaciones.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_EC">
+<meta property="og:site_name" content="ec-validaciones">
+<meta property="og:url" content="https://ec-validaciones.pages.dev/">
+<meta property="og:title" content="ec-validaciones · cédula, RUC y clave de acceso del SRI">
+<meta property="og:description" content="Escribe el número y te dice qué es, si es válido y por qué. Librería en JavaScript, sin dependencias, para Node y el navegador.">
+<meta property="og:image" content="https://ec-validaciones.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un RUC separado en sus partes, con el sello de válido">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ec-validaciones · cédula, RUC y clave de acceso del SRI">
+<meta name="twitter:description" content="Escribe el número y te dice qué es, si es válido y por qué. Librería en JavaScript, sin dependencias, para Node y el navegador.">
+<meta name="twitter:image" content="https://ec-validaciones.pages.dev/og.png">
 <link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -120,18 +135,33 @@ select{appearance:none;padding-right:24px;background:url("data:image/svg+xml,%3C
 .usar h2{margin-bottom:24px}
 pre{font:400 var(--s)/1.75 var(--mono);overflow-x:auto;margin:0;padding:24px 0;border-top:1px solid rgba(242,238,228,.2);border-bottom:1px solid rgba(242,238,228,.2)}
 pre .c{color:#9a9c9f}
-.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:32px;font-size:var(--s);color:#bdb9af}
+pre .ag{display:none}
+.npm{color:#bdb9af;margin:-12px 0 24px;max-width:60ch}
+.npm a{color:var(--papel)}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:32px;font-size:var(--s);color:#bdb9af}
 .pie a{color:var(--papel);display:inline-flex;align-items:center;min-height:44px}
 
 @media(max-width:860px){
   .herr .wrap{grid-template-columns:1fr}
   .col-iva{border-left:0;padding-left:0;border-top:1px solid var(--regla);padding-top:48px}
 }
+/* El código se rearma cuando no cabe en una línea: mismos ejemplos, líneas más cortas */
+@media(max-width:960px){
+  pre .an{display:none}
+  pre .ag{display:inline}
+}
 @media(max-width:560px){
   .top nav a:not(:last-child){display:none}
   .d{font-size:var(--m);width:1.4em}
-  .ejemplos .etq{flex-basis:100%}
-  .ejemplos button{padding:0 18px 0 0}
+  /* Ejemplos en una sola fila que se desliza de lado */
+  .ejemplos{flex-wrap:nowrap;overflow-x:auto;margin:8px calc(-1 * var(--pad)) 0;padding:0 var(--pad);scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - 44px),transparent)}
+  .ejemplos::-webkit-scrollbar{display:none}
+  .ejemplos .etq,.ejemplos button{flex:none;white-space:nowrap}
+  .ejemplos .etq{margin-right:10px}
+  .ejemplos button{padding:0 16px 0 0}
+  .ejemplos button:last-child{margin-right:36px}
+  pre{font-size:12px;line-height:1.7}
   .pie{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.sello.nuevo{animation:none}html{scroll-behavior:auto}}
@@ -173,7 +203,7 @@ pre .c{color:#9a9c9f}
     <h2>IVA</h2>
     <p class="sub">Separa el impuesto de un precio o súmalo a una base.</p>
     <form class="form" id="ivaF">
-      <label>Valor (USD)<input id="iVal" type="number" step="0.01" min="0" value="20.98"></label>
+      <label>Valor (USD)<input id="iVal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20.98"></label>
       <label>Tarifa<select id="iTar"><option value="15">15 %</option><option value="5">5 %</option><option value="0">0 %</option></select></label>
       <label class="full check"><input id="iInc" type="checkbox" checked> El valor ya incluye IVA</label>
     </form>
@@ -187,13 +217,25 @@ pre .c{color:#9a9c9f}
 
 <section class="usar" id="usar"><div class="wrap">
   <h2>Úsala en tu proyecto</h2>
+  <p class="npm">Está publicada en <a href="https://www.npmjs.com/package/ec-validaciones">npm</a>. Funciona en Node 18 o superior y en el navegador.</p>
   <pre tabindex="0" aria-label="Ejemplo de uso">npm install ec-validaciones
 
-import { validarRuc, validarClaveAcceso, generarClaveAcceso, calcularIva } from 'ec-validaciones';
+import {<span class="an"> </span><span class="ag">
+  </span>validarRuc, validarClaveAcceso,<span class="an"> </span><span class="ag">
+  </span>generarClaveAcceso, calcularIva<span class="an"> </span><span class="ag">
+</span>} from 'ec-validaciones';
 
-validarRuc('0498190936001');            <span class="c">// { valido: true, tipo: 'privada', provincia: 'Azuay', ... }</span>
-validarClaveAcceso(clave).datos;        <span class="c">// { fecha, nombreComprobante, ruc, ambiente, numero, ... }</span>
-calcularIva(20.98, { incluido: true }); <span class="c">// { base: 18.24, iva: 2.74, total: 20.98 }</span></pre>
+validarRuc('0498190936001');<span class="an">            </span><span class="ag">
+</span><span class="c">// { valido: true, tipo: 'privada',<span class="an"> </span><span class="ag">
+//   </span>provincia: 'Azuay', ... }</span><span class="ag">
+</span>
+validarClaveAcceso(clave).datos;<span class="an">        </span><span class="ag">
+</span><span class="c">// { fecha, nombreComprobante, ruc,<span class="an"> </span><span class="ag">
+//   </span>ambiente, numero, ... }</span><span class="ag">
+</span>
+calcularIva(20.98, { incluido: true });<span class="an"> </span><span class="ag">
+</span><span class="c">// { base: 18.24, iva: 2.74,<span class="an"> </span><span class="ag">
+//   </span>total: 20.98 }</span></pre>
   <footer class="pie"><span>Licencia MIT · Hecho por Marlo Valle</span><a href="https://github.com/MarSalvatore28/ec-validaciones">github.com/MarSalvatore28/ec-validaciones</a></footer>
 </div></section>
 </main>
@@ -355,18 +397,34 @@ $('#gCopy').addEventListener('click', async e => {
 
 // IVA
 const usd = n => '$' + n.toFixed(2);
+// Acepta coma o punto decimal («20,98» o «20.98») y devuelve el número con punto, como en los resultados
+function leerMonto(texto) {
+  let t = texto.replace(/[\s$]/g, '');
+  if (!t) return null;
+  const coma = t.lastIndexOf(','), punto = t.lastIndexOf('.');
+  if (coma > -1 && punto > -1) {
+    // Con los dos signos, el último es el decimal y el otro separa miles
+    const [mil, dec] = coma > punto ? ['.', ','] : [',', '.'];
+    t = t.split(mil).join('').replace(dec, '.');
+  } else if (coma > -1) t = t.split(',').length > 2 ? t.split(',').join('') : t.replace(',', '.');
+  else if (t.split('.').length > 2) t = t.split('.').join('');
+  return /^\d+(\.\d+)?$|^\.\d+$/.test(t) ? t.replace(/^\./, '0.') : NaN;
+}
 function iva() {
   const tarifa = Number($('#iTar').value);
   $('#iEt').textContent = `IVA ${tarifa} %`;
   try {
-    const valor = $('#iVal').value;
-    if (Number(valor) < 0) $('#iVal').setAttribute('aria-invalid', 'true'); else $('#iVal').removeAttribute('aria-invalid');
-    if (valor === '' || Number(valor) < 0) throw new Error('sin valor');
-    const r = ec.calcularIva(valor, {tarifa, incluido: $('#iInc').checked});
+    const valor = leerMonto($('#iVal').value);
+    if (Number.isNaN(valor)) $('#iVal').setAttribute('aria-invalid', 'true'); else $('#iVal').removeAttribute('aria-invalid');
+    if (valor === null || Number.isNaN(valor)) throw new Error('sin valor');
+    const r = ec.calcularIva(Number(valor), {tarifa, incluido: $('#iInc').checked});
     $('#iBase').textContent = usd(r.base); $('#iIva').textContent = usd(r.iva); $('#iTot').textContent = usd(r.total);
   } catch { $('#iBase').textContent = $('#iIva').textContent = $('#iTot').textContent = '—'; }
 }
 $('#ivaF').addEventListener('input', iva);
+// Al salir del campo, el valor se escribe con punto, igual que los resultados
+$('#iVal').addEventListener('change', () => { const v = leerMonto($('#iVal').value); if (typeof v === 'string') $('#iVal').value = v; });
+$('#ivaF').addEventListener('submit', e => e.preventDefault());
 revisar(); generar(); iva();
 }
 </script>
