@@ -161,8 +161,50 @@ export function generarClaveAcceso(o) {
   return base + digitoClaveAcceso(base);
 }
 
-/** Redondea a 2 decimales (mitad hacia arriba), como se presentan los valores en los comprobantes. */
-export const redondear = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+// Dinero sin flotantes: los importes se cuentan en centavos con BigInt.
+
+// Un número o texto como decimal exacto {m, e}, que vale m / 10^e (e >= 0), o null si no es finito.
+// Un número se toma por su forma decimal más corta: 2.055 es '2.055', no 2.05499... en binario.
+// Un texto decimal se toma tal cual, sin pasar por flotante.
+const DECIMAL = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i;
+function decimal(valor) {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return null;
+  const s = typeof valor === 'string' ? valor.trim() : '';
+  let p = DECIMAL.exec(s);
+  if (!p || !(p[2] || p[3]) || Math.abs(Number(p[4] || 0)) > 400) p = DECIMAL.exec(String(n));
+  const [, signo, entero = '', fraccion = '', exp = '0'] = p;
+  const m = BigInt(signo + (entero + fraccion || '0'));
+  const e = fraccion.length - Number(exp);
+  return e < 0 ? {m: m * 10n ** BigInt(-e), e: 0n} : {m, e: BigInt(e)};
+}
+
+// n / d en enteros (d > 0), con la mitad alejándose de cero
+function dividir(n, d) {
+  const signo = n < 0n ? -1n : 1n;
+  return signo * ((signo * n * 2n + d) / (2n * d));
+}
+
+const centavos = ({m, e}) => (e <= 2n ? m * 10n ** (2n - e) : dividir(m, 10n ** (e - 2n)));
+
+// Centavos al número más cercano en dólares. Hasta 2^53 la división da ese mismo número.
+const SEGURO = BigInt(Number.MAX_SAFE_INTEGER);
+function aNumero(c) {
+  const a = c < 0n ? -c : c;
+  if (a <= SEGURO) return Number(c) / 100;
+  const n = Number(`${a / 100n}.${String(a % 100n).padStart(2, '0')}`);
+  return c < 0n ? -n : n;
+}
+
+/**
+ * Redondea a 2 decimales, como se presentan los valores en los comprobantes.
+ * La mitad sube (en negativos, se aleja de cero): 2.055 → 2.06, -2.055 → -2.06.
+ * La cuenta es exacta, en decimal, sin errores de flotante.
+ */
+export function redondear(n) {
+  const d = decimal(n);
+  return d ? aNumero(centavos(d)) : Number(n);
+}
 
 /**
  * IVA de un valor. Con incluido: true, separa el IVA de un precio que ya lo incluye.
@@ -174,14 +216,17 @@ export const redondear = n => Math.round((Number(n) + Number.EPSILON) * 100) / 1
  * @param {{tarifa?: number, incluido?: boolean}} [opciones] tarifa en porcentaje (15 por defecto)
  */
 export function calcularIva(valor, {tarifa = 15, incluido = false} = {}) {
-  const v = Number(valor), t = Number(tarifa) / 100;
-  if (!Number.isFinite(v) || !Number.isFinite(t) || t < 0) throw new Error('Valor o tarifa inválidos');
+  const v = decimal(valor), t = decimal(tarifa);
+  if (!v || !t || t.m < 0n) throw new Error('Valor o tarifa inválidos');
+  const cien = 100n * 10n ** t.e; // 100 % en la escala de la tarifa
   if (incluido) {
-    const base = redondear(v / (1 + t));
-    return {base, iva: redondear(v - base), total: redondear(v)};
+    // base = valor × 100 / (100 + tarifa), redondeada una sola vez
+    const total = centavos(v);
+    const base = dividir(v.m * 100n * cien, (cien + t.m) * 10n ** v.e);
+    return {base: aNumero(base), iva: aNumero(total - base), total: aNumero(total)};
   }
-  const base = redondear(v), iva = redondear(base * t);
-  return {base, iva, total: redondear(base + iva)};
+  const base = centavos(v), iva = dividir(base * t.m, cien);
+  return {base: aNumero(base), iva: aNumero(iva), total: aNumero(base + iva)};
 }
 
 /** Detecta qué es un número de identificación y lo valida: cédula (10), RUC (13) o clave de acceso (49). */
