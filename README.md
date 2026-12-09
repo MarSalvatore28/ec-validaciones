@@ -78,6 +78,17 @@ calcularIva(100, { tarifa: 0.15 }); // { base: 100, iva: 0.15, total: 100.15 }: 
 
 Si tu sistema guarda la tarifa como fracción, multiplícala por 100 antes de pasarla.
 
+### Redondeo
+
+`calcularIva` y `redondear` redondean a centavos con la mitad hacia arriba; en negativos, la mitad se aleja de cero. La cuenta se hace en decimal exacto, no en flotante, así que los bordes de medio centavo no se pierden:
+
+```js
+calcularIva(13.70); // { base: 13.7, iva: 2.06, total: 15.76 }: 13,70 × 15 % = 2,055 → 2,06
+redondear(-2.055);  // -2.06
+```
+
+Un número se toma por cómo se escribe (`2.055`, no `2.05499…` en binario); un texto como `'2.055'` se toma tal cual. El IVA se calcula sobre la base ya redondeada y cada valor se redondea una sola vez, así que la base y el IVA siempre suman el total, al centavo.
+
 ### Sobre los RUC de sociedades
 
 El SRI ha emitido RUC de sociedades que no cumplen el dígito verificador por módulo 11. Si tu sistema los recibe, usa `validarRuc(ruc, { verificarDigito: false })`: en sociedades privadas y públicas solo revisa la estructura. Para confirmar que un RUC existe y está activo hay que consultar al SRI; esta librería solo revisa que el número esté bien formado.
