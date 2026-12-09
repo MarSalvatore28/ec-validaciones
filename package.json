@@ -1,6 +1,6 @@
 {
   "name": "ec-validaciones",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Valida cédula, RUC y clave de acceso del SRI de Ecuador, genera claves de acceso y calcula el IVA. Sin dependencias.",
   "type": "module",
   "exports": {
@@ -11,13 +11,29 @@
   },
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "scripts": {
     "test": "node --test"
   },
-  "engines": {"node": ">=18"},
-  "keywords": ["ecuador", "cedula", "ruc", "sri", "clave de acceso", "factura electronica", "iva", "validacion"],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ecuador",
+    "cedula",
+    "ruc",
+    "sri",
+    "clave de acceso",
+    "factura electronica",
+    "iva",
+    "validacion"
+  ],
   "author": "Marlo Valle",
   "license": "MIT",
-  "repository": {"type": "git", "url": "git+https://github.com/MarSalvatore28/ec-validaciones.git"}
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarSalvatore28/ec-validaciones.git"
+  }
 }
